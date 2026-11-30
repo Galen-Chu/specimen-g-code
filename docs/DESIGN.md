@@ -163,6 +163,10 @@ sanctuary 的職掌）。schema 作為章節名保留在契約層，未來若需
    （傾向：是——manifest 已有 version 欄。）
 5. **schema 章節獨立化**：`contract.py` 是否在成熟後獨立成模組（保留
    schema-g-code 名）？判準：出現契約層的非標本消費者時。
+   **評估（2026-11-30，Phase 5）：判準未滿足**——目前的消費者（verify、assay、
+   stain/upgrade）全是標本管線自身；sanctuary 的 preview JSON 帶的是場參數而非
+   契約。維持 `contract.py` 原位，零依賴核心不拆。判準出現時（例如某專案只想
+   用 ColumnSpec/validate_table 驗自己的 CSV）再獨立。
 6. **ADR 文化**：本專案是否採用 Unbodysoma 式 ADR？→ **採用（2026-11-27）**：
    Phase 4a 的無時間軸切分是第一個難以反悔的決定（Splits.method 語意擴充），
    [ADR-0001](adr/ADR-0001-atemporal-specimens.md) 即第一號——SOP 判斷規則 2

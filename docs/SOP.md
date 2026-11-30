@@ -142,6 +142,7 @@ specimen prepare <recipe> --seed N --raw <dir> --out <dir>   # 製備＋封存
 specimen verify  <dir> [--raw <dir>]                          # 四項檢查；exit 0/1
 specimen catalog <root>                                       # 標本清單（壞標本會被點名）
 specimen assay   <dir> --table T --target Y --features a,b [--seed N]   # 需 [ml]；拒跑 exit 2
+specimen diff    <v1-dir> <v2-dir> [--out report.txt]         # 升級 diff＋漂移偵測（Phase 5）
 ```
 
 `verify` 報告的四種結果行：`manifest:`（結構＋I3）、`integrity:`（I4 封存面）、

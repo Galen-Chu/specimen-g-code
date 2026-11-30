@@ -42,6 +42,11 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--features", required=True, help="comma-separated numeric feature columns")
     run.add_argument("--seed", type=int, default=0)
 
+    diff_cmd = commands.add_parser("diff", help="upgrade diff between two sealed versions (v1 -> v2)")
+    diff_cmd.add_argument("old", type=Path, help="the older specimen directory")
+    diff_cmd.add_argument("new", type=Path, help="the newer specimen directory")
+    diff_cmd.add_argument("--out", type=Path, help="write the report here instead of stdout (LF)")
+
     args = parser.parse_args(argv)
     if args.command == "prepare":
         spec = REGISTRY[args.recipe]
@@ -55,8 +60,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"sealed {args.out}  ({manifest.name} v{manifest.version}, {len(manifest.outputs)} outputs)")
         return 0
     if args.command == "verify":
-        ok, report = verify(args.specimen, args.raw)
-        for line in report:
+        ok, verify_report = verify(args.specimen, args.raw)
+        for line in verify_report:
             print(line)
         print("verify: PASS" if ok else "verify: FAIL")
         return 0 if ok else 1
@@ -72,6 +77,17 @@ def main(argv: list[str] | None = None) -> int:
             metrics = "  ".join(f"{key}={value:.4f}" for key, value in record.metrics)
             print(f"{record.model:14} {metrics}")
         print(f"assay: {len(records)} records appended to the manifest (append-only)")
+        return 0
+    if args.command == "diff":
+        from .upgrade import diff_specimens
+
+        report = diff_specimens(args.old, args.new)
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(report, encoding="utf-8", newline="\n")
+            print(f"diff report -> {args.out}")
+        else:
+            sys.stdout.write(report)
         return 0
     for entry in catalog(args.root):
         if "error" in entry:
